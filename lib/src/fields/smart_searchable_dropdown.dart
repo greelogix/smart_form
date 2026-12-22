@@ -92,11 +92,20 @@ class _SmartSearchableDropdownState<T extends Object>
       _controller?.removeListener(_handleControllerChange);
       _controller = provider.controller;
       _controller!.addListener(_handleControllerChange);
-      _selectedItem = _controller!.getValue(widget.name);
-      if (_selectedItem != null && widget.itemLabel != null) {
-        _searchController.text = widget.itemLabel!(_selectedItem as T);
-      }
+      _syncSelection(_controller!.getValue(widget.name));
     }
+  }
+
+  String _labelFor(T item) => widget.itemLabel?.call(item) ?? item.toString();
+
+  void _syncSelection(T? item) {
+    _debounceTimer?.cancel();
+    _searchRevision++;
+    _removeOverlay();
+    _isLoading = false;
+    _results = [];
+    _selectedItem = item;
+    _searchController.text = item == null ? '' : _labelFor(item);
   }
 
   @override
@@ -112,14 +121,7 @@ class _SmartSearchableDropdownState<T extends Object>
     if (_controller != null) {
       final val = _controller!.getValue(widget.name);
       if (val != _selectedItem) {
-        setState(() {
-          _selectedItem = val;
-          if (_selectedItem != null && widget.itemLabel != null) {
-            _searchController.text = widget.itemLabel!(_selectedItem as T);
-          } else {
-            _searchController.text = '';
-          }
-        });
+        setState(() => _syncSelection(val));
       }
     }
   }
@@ -154,18 +156,7 @@ class _SmartSearchableDropdownState<T extends Object>
   }
 
   void _selectItem(T item) {
-    _debounceTimer?.cancel();
-    _searchRevision++;
-    setState(() {
-      _selectedItem = item;
-      if (widget.itemLabel != null) {
-        _searchController.text = widget.itemLabel!(item);
-      } else {
-        _searchController.text = item.toString();
-      }
-      _results = [];
-    });
-    _removeOverlay();
+    setState(() => _syncSelection(item));
     _controller?.setValue(widget.name, item);
     widget.onChanged?.call(item);
   }
