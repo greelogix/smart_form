@@ -22,3 +22,11 @@ The example uses the local package through a path dependency. Both tabs validate
 3. Press **Clear Form** to return to the schema picker.
 
 To customize the demo, edit the schema lists in [lib/main.dart](lib/main.dart). Use a distinct `name` for each field in a schema. The controller uses it as the key for both the field value and its validation error.
+
+## Searchable dropdown
+
+From the `example` directory, run `flutter run -t lib/city_picker.dart`. This standalone example uses a local list, so it needs no backend.
+
+Enter `L` to see Lahore, Lisbon and London. Choose a suggestion and press **Submit** to read the selected value from the form. The search text filters suggestions. Only selecting an item sets the form value.
+
+See [city_picker.dart](lib/city_picker.dart) for the asynchronous search callback, item label and controller lifecycle.
